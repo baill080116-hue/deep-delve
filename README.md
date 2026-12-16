@@ -2,6 +2,8 @@
 
 一个用 **Godot 4.8** 做的回合制地牢 Roguelike，纯代码绘制（没有使用任何美术素材），可以直接在浏览器里玩。
 
+🎮 **在线试玩：https://baill080116-hue.github.io/deep-delve/**
+
 ## 玩法
 
 | 操作 | 说明 |
