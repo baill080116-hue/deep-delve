@@ -1,0 +1,9 @@
+# Godot 4 编辑器缓存（不要提交）
+.godot/
+*.tmp
+
+# 系统文件
+Thumbs.db
+.DS_Store
+# 测试产物
+webtest.json
