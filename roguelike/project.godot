@@ -20,6 +20,9 @@ window/size/viewport_width=960
 window/size/viewport_height=640
 window/stretch/mode="canvas_items"
 
+[gui]
+theme/custom_font="res://fonts/NotoSansSC-Regular.otf"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
