@@ -47,6 +47,28 @@ python -m http.server 8765 --directory docs
 # 打开 http://127.0.0.1:8765/
 ```
 
+## 音效与音乐
+
+平台游戏的所有声音都是**程序化合成的原创 8-bit 音效**，没有任何外部音频素材：
+
+| 文件 | 用途 |
+|---|---|
+| `jump.wav` | 跳跃（上滑音） |
+| `coin.wav` | 吃金币（经典两音） |
+| `stomp.wav` | 踩死怪物 |
+| `bump.wav` | 顶砖块 |
+| `die.wav` | 掉命 |
+| `clear.wav` | 过关 |
+| `gameover.wav` | 游戏结束 |
+| `music.wav` | 13 秒循环 BGM（C 大调，方波旋律 + 三角波贝斯 + 噪声鼓） |
+
+重新生成（需要 numpy）：
+
+```bash
+python platformer/tools/make_audio.py
+```
+
+音效播放由 `main.gd` 里的 `play_sfx()` / `start_music()` 统一管理；浏览器端必须在用户交互后才能出声，所以 BGM 在点击「开始游戏」时才启动。
 ## 无头自测
 
 两个项目都带一个冒烟测试，可在无界面环境下验证项目能否加载、关卡数据是否合法：
