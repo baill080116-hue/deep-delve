@@ -1,73 +1,72 @@
-# 深潜地牢 / Deep Delve
+# 小游戏合集
 
-一个用 **Godot 4.8** 做的回合制地牢 Roguelike，纯代码绘制（没有使用任何美术素材），可以直接在浏览器里玩。
+两个用 **Godot 4.8** 写的网页小游戏，全部纯代码绘制（没有美术素材），浏览器直接玩。
 
 🎮 **在线试玩：https://baill080116-hue.github.io/deep-delve/**
 
-## 玩法
+| 游戏 | 类型 | 目录 |
+|---|---|---|
+| 跳跃大冒险 Jump Quest | 马里奥式横版平台跳跃 | [`platformer/`](platformer/) |
+| 深潜地牢 Deep Delve | 回合制地牢 Roguelike | [`roguelike/`](roguelike/) |
 
-| 操作 | 说明 |
-|---|---|
-| `WASD` / 方向键 | 移动；撞向怪物即攻击 |
-| `空格` | 原地等待一回合 |
-| `E` | 喝药水（+10 HP） |
-| `R` | 死亡后重新开始 |
+## 目录结构
 
-- 每下一层，怪物更强、数量更多。
-- 捡到 **利剑** 攻击 +1，**盾牌** 防御 +1，**药水** 回血。
-- 击杀怪物获得经验，升级会提升全部属性并回满血。
-- 视野是回合制的感知范围，走过的区域会留下记忆（暗色）。
-
-## 本地运行
-
-1. 安装 [Godot 4.8](https://godotengine.org/download)（标准版即可，不需要 .NET）
-2. 用 Godot 打开本目录的 `project.godot`
-3. 按 `F5` 运行
-
-命令行也可以：
-
-```bash
-godot --path . 
+```
+docs/            网页版构建产物（GitHub Pages 发布目录）
+  index.html     游戏选择首页
+  platformer/    平台跳跃游戏的 Web 构建
+  roguelike/     地牢游戏的 Web 构建
+platformer/      平台跳跃游戏源码（Godot 项目）
+roguelike/       地牢游戏源码（Godot 项目）
 ```
 
-## 导出网页版
+## 本地开发
+
+需要 [Godot 4.8](https://godotengine.org/download)（标准版，不需要 .NET）。
 
 ```bash
-godot --headless --path . --export-release "Web" "docs/index.html"
+# 打开平台跳跃项目
+godot --path platformer --editor
+# 打开地牢项目
+godot --path roguelike --editor
 ```
 
-导出产物在 `docs/`，GitHub Pages 直接指向这个目录即可（Web 导出采用 **单线程模式**，不需要特殊响应头）。
+### 导出网页版
 
-本地预览：
+```bash
+godot --headless --path platformer --export-release "Web" "../docs/platformer/index.html"
+godot --headless --path roguelike  --export-release "Web" "../docs/roguelike/index.html"
+```
+
+两个项目都用 **单线程 Web 导出**，因此 GitHub Pages 不需要任何特殊响应头。
+
+### 本地预览
 
 ```bash
 python -m http.server 8765 --directory docs
-# 然后打开 http://127.0.0.1:8765/index.html
+# 打开 http://127.0.0.1:8765/
 ```
 
-## 项目结构
+## 无头自测
 
+两个项目都带一个冒烟测试，可在无界面环境下验证项目能否加载、关卡数据是否合法：
+
+```bash
+# 地牢：自动走 300 步、打怪、下楼梯、检查视野
+DD_SMOKE=1 godot --headless --path roguelike
+
+# 平台：检查两关地图、刷怪、金币、中文字体字形
+DD_SMOKE=1 godot --headless --path platformer
 ```
-project.godot        引擎配置
-Main.tscn            主场景（只有一个根节点）
-Main.gd              全部游戏逻辑：地图生成 / 回合制 / AI / 视野 / 渲染 / UI
-export_presets.cfg   Web 导出预设
-docs/                导出后的网页版（GitHub Pages 发布目录）
-test-web.js          用 headless Chrome 检查网页版能否正常启动
+
+Windows PowerShell：
+
+```powershell
+$env:DD_SMOKE='1'; godot --headless --path platformer
 ```
 
 ## 技术要点
 
-- **地图**：随机房间 + L 形走廊连接，楼梯放在最后一个房间。
-- **回合制**：玩家每次行动后，所有怪物按各自逻辑行动一轮。
-- **AI**：看得见玩家就朝玩家靠近，相邻就攻击；看不见时有概率随机游走。
-- **视野**：Bresenham 直线判断视线遮挡，只渲染可见区域，走过的区域保留暗色记忆。
-- **渲染**：全部用 `_draw()` 画矩形和圆，无外部资源，包体很小。
-
-## 后续可以加的
-
-- 更多怪物种类和远程攻击
-- 技能 / 装备系统
-- 存档（保存当前层数）
-- 音效与背景音乐
-- 手机端虚拟按键（现在只能用键盘）
+- **平台跳跃**：CharacterBody2D 物理、土狼时间、跳跃缓冲、可变跳跃高度、格子碰撞体、用代码绘制的角色/敌人/砖块、CanvasLayer 视差背景、中文字体内嵌。
+- **地牢**：随机房间 + 走廊生成、回合制、Bresenham 视线遮挡、纯 `_draw()` 渲染。
+- 两个项目都通过 GitHub Pages（main 分支 `/docs`）发布。

@@ -1,9 +1,13 @@
-# Godot 4 编辑器缓存（不要提交）
+﻿# Godot 编辑器缓存
 .godot/
 *.tmp
+
+# 本地构建与测试产物
+build/
+shot*.png
+webtest.json
+pubtest.json
 
 # 系统文件
 Thumbs.db
 .DS_Store
-# 测试产物
-webtest.json

@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; Deep Delve - a small turn-based dungeon roguelike.
+; Jump Quest - a small Mario-style 2D platformer demo.
 
 config_version=5
 
 [application]
 
-config/name="深潜地牢 Deep Delve"
+config/name="跳跃大冒险 Jump Quest"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -15,6 +15,10 @@ window/size/viewport_width=960
 window/size/viewport_height=640
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+
+[gui]
+
+theme/custom_font="res://fonts/NotoSansSC-Regular.otf"
 
 [rendering]
 

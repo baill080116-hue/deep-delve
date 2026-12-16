@@ -1,220 +1,174 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>深潜地牢 Deep Delve</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小游戏合集 · 跳跃大冒险 &amp; 深潜地牢</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: #e8f0ff;
+    background: radial-gradient(circle at 20% 0%, #1b3a63 0%, #0d1626 45%, #080c14 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 20px 64px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    letter-spacing: 2px;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, .6);
+  }
+  .sub {
+    margin: 0 0 44px;
+    color: #93a9c8;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .cards {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .card {
+    width: 360px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border: 1px solid rgba(140, 190, 255, .22);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, .45);
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(140, 200, 255, .55);
+  }
+  .thumb {
+    height: 168px;
+    position: relative;
+    overflow: hidden;
+  }
+  .thumb.plat {
+    background: linear-gradient(#4fa8e8, #cdeeff 70%, #7fc38a 70%, #5aa96b);
+  }
+  .thumb.rogue {
+    background: #14141a;
+  }
+  /* 平台游戏缩略：地面 + 角色 + 金币 */
+  .plat .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+    background: repeating-linear-gradient(90deg, #a4713e 0 30px, #965f33 30px 32px);
+    border-top: 10px solid #57c04a;
+  }
+  .plat .hero {
+    position: absolute; left: 84px; bottom: 52px; width: 30px; height: 40px;
+    background: #2f6bd8; border-radius: 6px 6px 3px 3px;
+    box-shadow: inset 0 -14px 0 #2f6bd8, 0 -14px 0 -6px #e03a3a;
+  }
+  .plat .hero::before {
+    content: ""; position: absolute; left: 3px; top: -22px; width: 24px; height: 12px;
+    background: #e03a3a; border-radius: 6px 6px 0 0;
+  }
+  .plat .hero::after {
+    content: ""; position: absolute; left: 6px; top: 6px; width: 18px; height: 12px;
+    background: #ffc9a0; border-radius: 6px;
+  }
+  .plat .coin {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: #f7c81e; box-shadow: 0 0 10px rgba(247, 200, 30, .8);
+  }
+  .plat .c1 { left: 160px; bottom: 92px; }
+  .plat .c2 { left: 196px; bottom: 112px; }
+  .plat .c3 { left: 232px; bottom: 92px; }
+  .plat .block {
+    position: absolute; width: 30px; height: 30px; border-radius: 6px;
+    background: #f2a33c; border: 2px solid #c9801f; color: #8a5200;
+    font-weight: 700; text-align: center; line-height: 26px; font-size: 18px;
+  }
+  .plat .b1 { left: 120px; bottom: 120px; }
+  /* 地牢缩略：格子地图 */
+  .rogue .grid {
+    position: absolute; inset: 12px;
+    background:
+      linear-gradient(90deg, transparent 0 88%, #63c8ff 88% 92%, transparent 92%),
+      repeating-linear-gradient(90deg, #2a2a33 0 22px, #4a4a57 22px 24px),
+      repeating-linear-gradient(0deg, #2a2a33 0 22px, #4a4a57 22px 24px);
+    background-blend-mode: screen, normal, normal;
+    border-radius: 8px;
+  }
+  .rogue .dot {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    background: #9bd46b;
+  }
+  .rogue .d1 { left: 90px; top: 60px; }
+  .rogue .d2 { left: 210px; top: 96px; background: #d8d8d8; }
+  .rogue .player {
+    position: absolute; left: 46px; top: 84px; width: 16px; height: 16px;
+    border-radius: 50%; background: #63c8ff; box-shadow: 0 0 14px rgba(99, 200, 255, .9);
+  }
+  .body { padding: 20px 22px 24px; }
+  .body h2 { margin: 0 0 6px; font-size: 22px; }
+  .tag {
+    display: inline-block; margin-bottom: 12px; padding: 2px 10px;
+    font-size: 12px; border-radius: 999px; color: #bcd6ff;
+    background: rgba(120, 170, 255, .14); border: 1px solid rgba(120, 170, 255, .3);
+  }
+  .body p { margin: 0 0 18px; font-size: 14px; line-height: 1.7; color: #a8bcd8; }
+  .btn {
+    display: inline-block; padding: 11px 26px; border-radius: 10px;
+    font-size: 15px; font-weight: 600; text-decoration: none; color: #06111f;
+    background: linear-gradient(135deg, #7ee0a8, #4fc3f7);
+    box-shadow: 0 8px 22px rgba(79, 195, 247, .28);
+    transition: filter .15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  footer { margin-top: 52px; font-size: 12px; color: #64809f; letter-spacing: 1px; }
+  footer a { color: #8fb6e0; text-decoration: none; }
+</style>
+</head>
+<body>
+  <h1>小游戏合集</h1>
+  <p class="sub">Godot 4.8 · 纯代码绘制 · 浏览器直接玩</p>
 
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
+  <div class="cards">
+    <div class="card">
+      <div class="thumb plat">
+        <div class="ground"></div>
+        <div class="hero"></div>
+        <div class="coin c1"></div>
+        <div class="coin c2"></div>
+        <div class="coin c3"></div>
+        <div class="block b1">?</div>
+      </div>
+      <div class="body">
+        <h2>跳跃大冒险</h2>
+        <span class="tag">横版平台跳跃</span>
+        <p>马里奥式玩法：跑、跳、顶问号砖、踩蘑菇怪、收集金币，冲到旗杆过关。共 2 个关卡，带开始界面和结算。</p>
+        <a class="btn" href="./platformer/">开始游戏 →</a>
+      </div>
+    </div>
 
-#canvas {
-	display: block;
-}
+    <div class="card">
+      <div class="thumb rogue">
+        <div class="grid"></div>
+        <div class="player"></div>
+        <div class="dot d1"></div>
+        <div class="dot d2"></div>
+      </div>
+      <div class="body">
+        <h2>深潜地牢</h2>
+        <span class="tag">回合制 Roguelike</span>
+        <p>随机生成地牢、回合制战斗、视野迷雾、装备与升级。每下一层怪更强，看看你能挖到多深。</p>
+        <a class="btn" href="./roguelike/">开始游戏 →</a>
+      </div>
+    </div>
+  </div>
 
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":18936,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+  <footer>源码：<a href="https://github.com/baill080116-hue/deep-delve">github.com/baill080116-hue/deep-delve</a></footer>
+</body>
 </html>
-
