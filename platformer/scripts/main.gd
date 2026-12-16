@@ -715,6 +715,12 @@ func _run_smoke_test() -> void:
 		if solid_count < 100:
 			problems.append("level %d too few solid tiles (%d)" % [idx, solid_count])
 
+	var missing_audio: Array = []
+	for an in ["coin", "jump", "stomp", "bump", "die", "clear", "gameover", "music"]:
+		if load("res://audio/%s.wav" % an) == null:
+			missing_audio.append(an)
+	if not missing_audio.is_empty():
+		problems.append("missing audio: %s" % str(missing_audio))
 	var f: Font = load("res://fonts/NotoSansSC-Regular.otf")
 	var cjk_ok: bool = f != null and f.has_char(0x8DF3)
 	if not cjk_ok:
